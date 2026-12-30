@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- licenses -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare repeated measurements, see the spread at each setting and export a table. Works offline, on your device.">
+  <title>Trialspread · Repeated measurements</title>
+  <link rel="icon" href="data:,">
+  <!-- style -->
+</head>
+<body>
+  <header><div class="wrap topline">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#4433a0"/>
+        <g fill="#fff"><circle cx="10" cy="11" r="2.3"/><circle cx="17" cy="11" r="2.3"/>
+          <circle cx="23" cy="18" r="2.3"/><circle cx="16" cy="25" r="2.3"/><circle cx="26" cy="25" r="2.3"/></g>
+        <circle cx="12" cy="18" r="2.6" fill="#ffb05a"/>
+      </svg>
+      Trialspread
+    </div>
+    <nav aria-label="Notebook actions">
+      <button id="help" class="text">How it works</button>
+      <button id="print" disabled>Print</button>
+      <button id="export" class="primary" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/>
+        </svg>Export CSV
+      </button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Compare repeated readings</h1>
+      <p>Paste two columns to see how much your measurements vary at each setting.</p>
+      <p id="printSource"></p>
+    </div>
+    <noscript>Enable JavaScript to compute the statistics locally.</noscript>
+    <div class="workspace">
+      <section class="panel editor" aria-labelledby="inputHeading">
+        <div class="row">
+          <h2 id="inputHeading">Readings</h2>
+          <button class="text" id="examples">Examples</button>
+        </div>
+        <p id="source"></p>
+        <div class="fields">
+          <label>Setting<input id="setting" maxlength="48" placeholder="e.g. Load (g)" autocomplete="off"></label>
+          <label>Measurement<input id="reading" maxlength="48" placeholder="e.g. Length (mm)" autocomplete="off"></label>
+        </div>
+        <p id="pasteHint">Separate numbers with a tab or space. Leave out headings and units.</p>
+        <div class="sheet">
+          <pre id="lineNumbers" aria-hidden="true"></pre>
+          <textarea id="data" aria-label="Setting and measurement pairs" aria-describedby="pasteHint problem"
+            wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" rows="11"></textarea>
+        </div>
+        <div class="row controls">
+          <label class="decimal"><input type="checkbox" id="comma"> Decimal commas</label>
+          <button class="text" id="undo" hidden>Undo</button>
+          <button class="text" id="clear">Clear</button>
+        </div>
+        <p id="problem" role="alert"></p>
+        <button id="locate" class="text" hidden>Go to line</button>
+        <button id="calculate" class="primary">Compare readings</button>
+      </section>
+      <div class="output">
+        <p class="sr" id="status" role="status"></p>
+        <section id="empty" class="panel" hidden>
+          <h2 id="emptyTitle">Ready for readings</h2>
+          <p id="emptyText"></p>
+        </section>
+        <div id="results" hidden>
+          <section class="panel plot" aria-labelledby="plotHeading">
+            <div class="row"><h2 id="plotHeading">Difference from the mean</h2><span id="counts"></span></div>
+            <p id="plotHint">Each dot shows a reading minus its group mean. All rows use the same scale. Dots can overlap.</p>
+            <div class="plotLabels"><span id="settingTitle"></span><span id="measureTitle"></span></div>
+            <div id="axis" aria-hidden="true"></div>
+            <div id="strips"></div>
+            <p id="note"></p>
+          </section>
+          <section class="panel statistics" aria-labelledby="tableHeading">
+            <h2 id="tableHeading">Group statistics</h2>
+            <div class="scroll" id="statsTable" role="region" tabindex="0" aria-label="Group statistics table">
+              <table>
+                <caption class="sr" id="caption"></caption>
+                <thead><tr><th id="column" scope="col">Setting</th><th scope="col">n</th>
+                  <th scope="col">Mean</th><th scope="col">Range</th>
+                  <th scope="col"><abbr title="Sample standard deviation">SD</abbr></th>
+                  <th scope="col"><abbr title="Standard error of the mean">SE</abbr></th>
+                </tr></thead>
+                <tbody id="groups"></tbody>
+              </table>
+            </div>
+            <div id="compact"></div>
+            <p class="key"><b>SD</b> describes the spread of readings. <b>SE</b> estimates how precisely independent repeats locate the mean.</p>
+          </section>
+          <section class="panel trace" id="details" aria-labelledby="detailHeading" hidden>
+            <div class="row"><h2 id="detailHeading">Individual readings</h2><button id="closeDetails" class="text">Close</button></div>
+            <p id="detailText"></p>
+            <div class="scroll" role="region" tabindex="0" aria-label="Selected group readings">
+              <table><thead><tr><th scope="col">Input line</th><th scope="col" id="rawLabel">Reading</th>
+                <th scope="col">Reading − mean</th></tr></thead><tbody id="observations"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span>Calculated here on your device. Export before closing or reloading.</span>
+      <span><a href="https://github.com/MarkCNathan/trialspread/releases/latest/download/Trialspread.html" id="offline">Download offline</a>
+        <a href="https://github.com/MarkCNathan/trialspread" target="_blank" rel="noopener">Source &amp; feedback</a></span>
+    </footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <form method="dialog">
+      <h2 id="guideTitle">How to read the results</h2>
+      <p>Enter the setting in the first column, then each measurement in the second. Keep the same units throughout. Repeats can be on different lines in any order. For example, <b>2.0</b> and <b>2</b> describe the same setting.</p>
+      <p>The centre of each row is that group's mean. Dots to the left fell below it. Dots to the right exceeded it. Choose a row to see the original line numbers.</p>
+      <h3>What do the columns mean?</h3>
+      <p><b>n</b> counts readings. <b>Range</b> is the largest minus the smallest. For <b>sample SD</b>, square each difference from the mean, add the squares, divide by n − 1 and take the square root. <b>SE</b> is SD divided by √n.</p>
+      <p>SE describes repeatability when readings are independent under the same conditions. It leaves out calibration, drift and instrument resolution. Identical displayed readings can still have measurement error. One reading alone gives no estimate of SD or SE.</p>
+      <p>Statistics on the screen are rounded to six significant digits. Select a chart row to read its mean at higher precision or export both tables for your notes.</p>
+      <p>Try up to 2,500 readings across 100 settings. Use decimal points or select decimal commas for both columns. Remove grouping separators.</p>
+      <button class="primary">Got it</button>
+    </form>
+  </dialog>
+  <dialog id="samples" aria-labelledby="sampleTitle">
+    <form method="dialog">
+      <h2 id="sampleTitle">Simulated examples</h2>
+      <p>Choosing an example replaces the values and labels in this tab.</p>
+      <button class="choice" value="spring"><b>Spring extension</b>Which load has the widest spread?</button>
+      <button class="choice" value="pendulum"><b>Pendulum timing</b>What if the stopwatch always reads the same?</button>
+      <button value="cancel">Cancel</button>
+    </form>
+  </dialog>
+  <dialog id="downloads" aria-labelledby="saveTitle">
+    <form method="dialog">
+      <h2 id="saveTitle">Export CSV</h2>
+      <p>Both files use decimal points. Spreadsheet software may round long numbers when opening them.</p>
+      <button class="choice" value="groups"><b>Group statistics</b>One row per setting, including min and max.</button>
+      <button class="choice" value="raw"><b>Individual readings</b>Every input line with its difference from the mean.</button>
+      <button value="cancel">Cancel</button>
+    </form>
+  </dialog>
+  <!-- app -->
+</body>
+</html>

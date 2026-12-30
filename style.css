@@ -1,0 +1,229 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f5fa;
+  --ink: #201d39;
+  --accent: #4939a5;
+  --quiet: #635f76;
+  --rule: #e2e0ec;
+  --hint: #f3f1ff;
+  --pad: 24px;
+  --plot-start: clamp(68px, 10vw, 120px);
+  --plot-end: 34px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body, h1, h2, h3, p, pre {margin: 0}
+button, input, textarea {font: inherit; color: inherit}
+button, input:not([type=checkbox]) {border-radius: 8px; border: 1px solid #cecbdc; background: white}
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 8px 16px; font-weight: 600; font-size: 14px; cursor: pointer;
+}
+button:hover {background: #f8f7fd; border-color: #9d96c4}
+button.primary {color: white; background: var(--accent); border-color: transparent}
+button.primary:hover {background: #39298f}
+button.text {border: none; background: none; color: var(--accent); padding: 4px 0; min-height: 32px}
+button.text:hover, a:hover {text-decoration: underline}
+button:disabled {opacity: .55; cursor: default}
+a {color: var(--accent); text-underline-offset: 3px}
+:focus-visible {outline: 3px solid #c85000; outline-offset: 3px}
+.sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+.wrap {width: min(1180px, calc(100% - 72px)); margin: auto}
+.row, .topline, nav, .brand, footer, .plotLabels {display: flex; align-items: center; justify-content: space-between; gap: 10px}
+header {background: white; border-bottom: 1px solid var(--rule)}
+.topline {min-height: 76px}
+.brand {font-size: 23px; font-weight: 750; letter-spacing: -.85px}
+nav .text {margin-right: 12px}
+.intro {margin: 33px 0 26px}
+h1 {font-size: clamp(28px, 3vw, 38px); letter-spacing: -.04em; line-height: 1.15}
+h2 {font-size: 19px; line-height: 1.3; letter-spacing: -.025em}
+h3 {font-size: 16px}
+p, footer, #counts {color: var(--quiet)}
+.intro p {margin-top: 8px}
+#printSource {display: none}
+.workspace {display: grid; grid-template-columns: minmax(300px, .9fr) minmax(0, 1.8fr); align-items: start; gap: 22px}
+.panel {
+  padding: var(--pad); background: white; border-radius: 16px; border: 1px solid var(--rule);
+  box-shadow: 0 2px 3px rgb(43 30 90 / 3%);
+}
+.panel + .panel {margin-top: 20px}
+.panel p {font-size: 14px; line-height: 1.5; overflow-wrap: anywhere}
+.panel p:not(:empty) {margin-top: 8px}
+.editor {padding-top: 19px}
+.editor #source {margin-top: 2px; color: var(--accent)}
+.fields {display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 12px}
+.fields label {min-width: 0; font-size: 13px; font-weight: 650}
+.fields input {width: 100%; padding: 9px 10px; font-weight: 400; font-size: 14px; margin-top: 5px}
+.sheet {
+  display: grid; grid-template-columns: 43px minmax(0,1fr);
+  margin-top: 12px; height: 302px; border: 1px solid #c5c1d6; border-radius: 10px;
+  overflow: hidden; background: #f7f7fb;
+}
+.sheet:focus-within {outline: 2px solid var(--accent); outline-offset: 2px}
+.sheet pre, .sheet textarea {
+  font: 15px/23px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 12px; white-space: pre; border: none; height: 100%; min-height: 0;
+}
+.sheet pre {text-align: right; color: #706b81; font-size: 13px; padding: 12px 5px 0 0}
+.sheet textarea {
+  width: 100%; resize: none; tab-size: 13; outline: none;
+  border-left: 1px solid var(--rule); background: repeating-linear-gradient(white 0 45px, #fafafe 45px 46px);
+  background-attachment: local;
+}
+.sheet textarea[aria-invalid] {background: #fff6f1}
+.controls {margin: 12px 0; flex-wrap: wrap; gap: 4px 10px}
+.controls .decimal {margin-right: auto}
+.decimal {display: flex; gap: 7px; align-items: center; font-size: 14px}
+.decimal input {margin: 0; width: 16px; height: 16px; accent-color: var(--accent)}
+#calculate {width: 100%; min-height: 45px; font-size: 15px}
+#problem {color: #983911}
+#locate {margin-bottom: 10px}
+#empty {min-height: 200px}
+#results {scroll-margin-top: 16px}
+#counts {font-size: 13px; white-space: nowrap}
+.plotLabels {font-size: 13px; color: var(--quiet); font-weight: 600; margin-top: 21px; overflow-wrap: anywhere}
+.plotLabels span + span {text-align: right}
+#axis {
+  margin: 9px var(--plot-end) 6px var(--plot-start);
+  display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;
+  color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums;
+}
+#axis span:nth-child(2) {text-align: center; font-weight: 700; color: var(--ink)}
+#axis span:last-child {text-align: right}
+#strips {border-block: 1px solid var(--rule)}
+button.strip {
+  display: grid; grid-template-columns: var(--plot-start) minmax(0,1fr) var(--plot-end);
+  width: 100%; border: none; margin: 0; min-height: 44px; padding: 0; text-align: left;
+  gap: 0; border-radius: 0; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.strip:nth-child(odd) {background: #f8f8fc}
+.strip:hover, .strip[aria-expanded=true] {background: #eeebff}
+.strip:focus-visible {outline-offset: -2px}
+.settingValue {padding: 6px 14px 6px 9px; overflow-wrap: anywhere}
+.chevron {font-size: 21px; color: #655b93; text-align: right; padding-right: 7px}
+.track {
+  position: relative; align-self: stretch;
+  background: linear-gradient(to right, #dcd8ec 1px, transparent 1px) 0 0 / 25% 100%;
+  border-right: 1px solid #dcd8ec;
+}
+.track::before {content:""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #675d9c}
+.dot, .extent {display: block; position: absolute; transform: translate(-50%, -50%)}
+.extent {height: 3px; background: #afa6e4; top: 50%; transform: translateY(-50%)}
+.dot {width: 12px; height: 12px; border-radius: 50%; background: #513fba; border: 1.5px solid white}
+.dot.single {background: white; border: 2px solid #584ba4}
+#note {
+  margin-top: 16px; padding: 11px 14px; border-radius: 8px;
+  color: #3f3278; background: var(--hint);
+}
+.scroll {overflow: auto; max-height: 360px; margin: 12px 0; scrollbar-width: thin}
+table {border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums}
+th, td {padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #ebeaf2}
+th:first-child {text-align: left; padding-left: 9px; min-width: 70px; max-width: 180px; white-space: normal; overflow-wrap: anywhere}
+thead th {position: sticky; top: 0; background: #f6f5fb; font-size: 13px; color: var(--quiet)}
+thead th:first-child {border-radius: 7px 0 0 7px}
+thead th:last-child {border-radius: 0 7px 7px 0}
+tbody .selected {background: var(--hint)}
+.statistics .key {font-size: 13px}
+#compact {display: none}
+.trace h2 {overflow-wrap: anywhere}
+footer {margin: 25px 0 28px; font-size: 13px; flex-wrap: wrap}
+footer a {margin-inline-start: 14px}
+footer a:first-child {margin: 0}
+dialog {
+  width: min(500px, calc(100vw - 32px)); border-radius: 14px; border: none; padding: 26px; color: var(--ink);
+  box-shadow: 0 14px 56px #17112f33;
+}
+dialog::backdrop {background: rgb(25 21 48 / 44%)}
+dialog form {display: grid; gap: 16px}
+dialog h2 {font-size: 22px}
+dialog p {font-size: 15px}
+dialog .choice {display: block; text-align: left; font-weight: 400; padding: 14px}
+dialog b {color: var(--ink)}
+dialog .choice b {display: block; font-size: 16px; color: var(--accent); margin-bottom: 2px}
+@media (max-width: 1040px) {
+  :root {--pad: 18px; --plot-start: 76px}
+  .wrap {width: calc(100% - 40px)}
+  .workspace {gap: 14px; grid-template-columns: 300px minmax(0, 1fr)}
+  th, td {padding: 9px 7px}
+  .plot .row {align-items: start; flex-direction: column; gap: 4px}
+  .fields {grid-template-columns: 1fr}
+  .fields label {display: grid; grid-template-columns: 102px minmax(0,1fr); align-items: center}
+  .fields input {margin: 0}
+}
+@media (max-width: 760px) {
+  .wrap {width: min(570px, calc(100% - 32px))}
+  .workspace {grid-template-columns: minmax(0,1fr)}
+  .topline {flex-wrap: wrap; gap: 12px; padding: 12px 0}
+  .intro {margin: 24px 0 18px}
+  .intro p {font-size: 15px}
+  .fields input {font-size: 16px}
+  .sheet {height: 210px; grid-template-columns: 38px minmax(0, 1fr)}
+  .sheet textarea {font-size: 16px; tab-size: 11}
+  .panel + .panel {margin-top: 14px}
+  .editor {padding-top: 13px}
+  .brand {font-size: 21px}
+  nav {gap: 8px}
+  nav .text {margin-right: 0}
+  footer {margin-top: 20px}
+}
+@media (max-width: 510px) {
+  :root {--pad: 16px; --plot-start: 54px; --plot-end: 28px}
+  nav {width: 100%}
+  nav button {padding: 8px 11px}
+  nav .text {margin-right: auto}
+  .wrap {width: calc(100% - 24px)}
+  .brand svg {width: 30px; height: 30px}
+  .fields {margin-top: 14px; gap: 8px}
+  th, td {padding: 9px 5px; font-size: 13px}
+  .settingValue {padding-left: 6px}
+  #axis {font-size: 11px}
+  .panel h2 {font-size: 18px}
+  .sheet textarea {tab-size: 9}
+  .plotLabels {font-size: 12px}
+}
+@media screen and (max-width: 465px) {
+  #statsTable {display: none}
+  #compact {display: block; margin: 14px 0}
+  .group {background: #f8f8fc; padding: 12px; border-radius: 10px; margin-top: 10px}
+  .group.selected {background: var(--hint); box-shadow: inset 3px 0 0 var(--accent)}
+  .group h3 {display: flex; gap: 8px; justify-content: space-between; font-size: 14px; overflow-wrap: anywhere}
+  .group h3 span {white-space: nowrap; color: var(--quiet); font-weight: 500}
+  .group dl {margin: 6px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px}
+  .group dt {color: var(--quiet); font-size: 12px}
+  .group dd {margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere}
+  .trace th {min-width: 62px; white-space: normal; overflow-wrap: anywhere}
+  .trace td {white-space: normal; overflow-wrap: anywhere}
+  .trace table {width: 100%; table-layout: fixed}
+}
+@media (max-width: 370px) {
+  .fields label {grid-template-columns: 91px minmax(0,1fr); font-size: 12px}
+}
+@media print {
+  :root {--pad: 0; --plot-start: 88px; background: white; font-size: 11pt}
+  .wrap {width: 100%}
+  header, nav, .intro p, .editor, footer, .chevron, #closeDetails, #empty, noscript {display: none}
+  #printSource {display: block}
+  .workspace, .output {display: block}
+  .intro {margin: 0 0 18pt}
+  h1 {font-size: 19pt}
+  .panel {box-shadow: none; border: 0; padding: 0}
+  .panel, #results, #strips {break-inside: auto}
+  .scroll {overflow: visible; max-height: none}
+  table {table-layout: fixed; width: 100%}
+  th, td, th:first-child {white-space: normal; overflow-wrap: anywhere; padding: 5pt; font-size: 10pt}
+  thead th {position: static}
+  h2, .plotLabels, #axis {break-after: avoid}
+  tr, .strip, #note {break-inside: avoid}
+  button.strip {min-height: 30pt; print-color-adjust: exact; -webkit-print-color-adjust: exact}
+  .track, .dot, .extent {print-color-adjust: exact; -webkit-print-color-adjust: exact}
+  dialog {display: none}
+}
+@media (forced-colors: active) {
+  .dot {background: ButtonText; border-color: ButtonFace; forced-color-adjust: none}
+  .dot.single {background: ButtonFace; border-color: ButtonText}
+  .extent {border-top: 2px solid ButtonText}
+  .track::before {border-color: ButtonText}
+}
